@@ -1,0 +1,399 @@
+echo $ROS_DISTRO
+source /opt/ros/jazzy/setup.bash
+mkdir -p ~/robot_ws/src
+cd ~/robot_ws/src
+ros2 pkg create --build-type ament_python my_robot_pkg
+cd my_robot_pkg
+mkdir launch urdf worlds
+cd urdf
+nano my_robot.urdf
+
+هيتفتحلك ملف هتحط فيه الكود دة 
+<?xml version="1.0"?>
+<robot name="my_robot">
+
+  <!-- الجزء الأساسي في الروبوت -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.6 0.4 0.2"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 0.8 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.6 0.4 0.2"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <inertia ixx="0.15" ixy="0" ixz="0" iyy="0.25" iyz="0" izz="0.3"/>
+    </inertial>
+  </link>
+
+  <!-- العجلة الأمامية اليسرى -->
+  <link name="left_front_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <!-- المفصل اللي بيوصّل العجلة بالجسم -->
+  <joint name="left_front_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_front_wheel"/>
+    <origin xyz="0.2 0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- العجلة الأمامية اليمنى -->
+  <link name="right_front_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="right_front_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_front_wheel"/>
+    <origin xyz="0.2 -0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- العجلة الخلفية اليسرى -->
+  <link name="left_rear_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="left_rear_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_rear_wheel"/>
+    <origin xyz="-0.2 0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- العجلة الخلفية اليمنى -->
+  <link name="right_rear_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="right_rear_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_rear_wheel"/>
+    <origin xyz="-0.2 -0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- البلاجن اللي بيخلي الروبوت يتحرك -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_front_wheel_joint</left_joint>
+      <right_joint>right_front_wheel_joint</right_joint>
+      <left_joint>left_rear_wheel_joint</left_joint>
+      <right_joint>right_rear_wheel_joint</right_joint>
+      <wheel_separation>0.45</wheel_separation>
+      <wheel_radius>0.1</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+</robot>
+
+بعدين ctrl + s
+Ctrl + X للخروج
+
+cd ~/robot_ws/src/my_robot_pkg/worlds
+nano empty_world.sdf
+
+هيفتحلك بردك ملف 
+
+<?xml version="1.0"?>
+<sdf version="1.9">
+<world name="my_world">
+
+  <!-- الفيزياء -->
+  <physics name="physics" type="ignored">
+    <max_step_size>0.001</max_step_size>
+    <real_time_factor>1.0</real_time_factor>
+  </physics>
+
+  <!-- البلاجنز الأساسية -->
+  <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+  <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+  <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+  <!-- الإضاءة -->
+  <light type="directional" name="sun">
+    <pose>0 0 10 0 0 0</pose>
+    <diffuse>0.8 0.8 0.8 1</diffuse>
+    <direction>-0.5 0.1 -0.9</direction>
+  </light>
+
+  <!-- الأرض -->
+  <model name="ground">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box><size>20 20 0.1</size></box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box><size>20 20 0.1</size></box>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.2 1</ambient>
+          <diffuse>0.7 0.7 0.7 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+
+  <!-- عقبة (مكعب أحمر) -->
+  <model name="red_box">
+    <pose>3 0 0.5 0 0 0</pose>
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box><size>1 1 1</size></box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box><size>1 1 1</size></box>
+        </geometry>
+        <material>
+          <ambient>0.8 0 0 1</ambient>
+          <diffuse>1 0 0 1</diffuse>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+
+  <!-- عقبة تانية (مكعب أخضر) -->
+  <model name="green_box">
+    <pose>-2 1 0.5 0 0 0</pose>
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box><size>0.8 0.8 0.8</size></box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box><size>0.8 0.8 0.8</size></box>
+        </geometry>
+        <material>
+          <ambient>0 0.8 0 1</ambient>
+          <diffuse>0 1 0 1</diffuse>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+
+</world>
+</sdf>   
+
+هتحط دة بردك و تحفظة و تخرج زي اللي فوق 
+
+cd ~/robot_ws/src/my_robot_pkg/launch
+nano sim.launch.py
+
+هيفتحلك بردك ملف 
+import os
+from launch import LaunchDescription
+from launch.actions import ExecuteProcess
+from launch_ros.actions import Node
+from ament_index_python.packages import get_package_share_directory
+
+def generate_launch_description():
+    # جيب المسار للباكتج
+    pkg_share = get_package_share_directory('my_robot_pkg')
+    urdf_file = os.path.join(pkg_share, 'urdf', 'my_robot.urdf')
+    world_file = os.path.join(pkg_share, 'worlds', 'empty_world.sdf')
+
+    # اقرأي ملف الروبوت
+    with open(urdf_file, 'r') as file:
+        robot_desc = file.read()
+
+    return LaunchDescription([
+        # شغلي المحاكاة (Gazebo)
+        ExecuteProcess(
+            cmd=['gz', 'sim', '-r', world_file],
+            output='screen'
+        ),
+
+        # ناشر حالة الروبوت
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            parameters=[{
+                'robot_description': robot_desc,
+                'use_sim_time': True
+            }]
+        ),
+
+        # اظهري الروبوت في المحاكاة
+        Node(
+            package='ros_gz_sim',
+            executable='create',
+            name='spawn_robot',
+            arguments=[
+                '-topic', '/robot_description',
+                '-name', 'my_robot',
+                '-z', '0.5'
+            ]
+        ),
+
+        # الجسر للتحكم في الحركة
+        Node(
+            package='ros_gz_bridge',
+            executable='parameter_bridge',
+            name='cmd_vel_bridge',
+            arguments=['/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist']
+        ),
+    ])
+
+احفظ و اخرج 
+
+إيه اللي عملناه هنا؟
+عملنا ملف تشغيل بيجمع كل الحاجات مع بعض
+بيشغل Gazebo بالمكان اللي عملناه
+بناشر حالة الروبوت علشان RViz2 يفهمه
+بيسيب الروبوت في العالم
+بعمل جسر اتصال علشان نتحكم في الحركة
+
+cd ..
+nano setup.py
+
+حط دول 
+
+from setuptools import setup
+from glob import glob
+import os
+
+package_name = 'my_robot_pkg'
+
+setup(
+    name=package_name,
+    version='0.0.0',
+    packages=[package_name],
+    data_files=[
+        ('share/ament_index/resource_index/packages',
+            ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
+        (os.path.join('share', package_name, 'urdf'), glob('urdf/*.urdf')),
+        (os.path.join('share', package_name, 'worlds'), glob('worlds/*.sdf')),
+    ],
+    install_requires=['setuptools'],
+    zip_safe=True,
+    maintainer='Your Name',
+    maintainer_email='your_email@example.com',
+    description='My first robot package',
+    license='Apache License 2.0',
+    tests_require=['pytest'],
+    entry_points={
+        'console_scripts': [
+        ],
+    },
+)
+
+و احفظ و اخرج
+
+cd ~/robot_ws
+colcon build
+source install/setup.bash
+
+في terminal جديدة 
+
+source /opt/ros/jazzy/setup.bash
+source ~/robot_ws/install/setup.bash
+
+export OGRE_RTT_MODE=Copy
+export LIBGL_DRI3_DISABLE=1
+
+ros2 launch my_robot_pkg sim.launch.py
+
+source /opt/ros/jazzy/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+
+
+
